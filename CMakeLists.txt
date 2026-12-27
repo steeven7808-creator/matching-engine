@@ -21,8 +21,18 @@ find_package(Threads REQUIRED)
 enable_testing()
 include(GoogleTest)
 
-add_executable(engine_tests tests/smoke_test.cpp)
-target_include_directories(engine_tests PRIVATE include)
+add_library(engine src/order_book.cpp src/matching_engine.cpp)
+target_include_directories(engine PUBLIC include)
+target_compile_options(engine PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(engine PUBLIC Threads::Threads)
+
+add_executable(engine_tests
+  tests/order_book_test.cpp
+  tests/concurrency_test.cpp)
 target_compile_options(engine_tests PRIVATE -Wall -Wextra -Wpedantic)
-target_link_libraries(engine_tests PRIVATE GTest::gtest_main Threads::Threads)
+target_link_libraries(engine_tests PRIVATE engine GTest::gtest_main)
 gtest_discover_tests(engine_tests)
+
+add_executable(engine_bench bench/bench.cpp)
+target_compile_options(engine_bench PRIVATE -Wall -Wextra -Wpedantic)
+target_link_libraries(engine_bench PRIVATE engine)
